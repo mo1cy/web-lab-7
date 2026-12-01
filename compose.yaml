@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    env_file: ./.env
+    expose:
+      - "${DB_PORT}"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: ./.env
+    command: ["node", "src/server.js", "-h", "${SERVER_HOST}", "-p", "${SERVER_PORT}", "-c", "${PHOTOS_DIR}"]
+    ports:
+      - "${HOST_PORT}:${SERVER_PORT}"
+    volumes:
+      - photos:${PHOTOS_DIR}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  photos:
