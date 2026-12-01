@@ -42,6 +42,10 @@ export function toItem(row, req) {
 
 const MAX_ID = 2147483647;
 
+export function itemNotFound() {
+  return new HttpError(404, 'NOT_FOUND', 'Річ не знайдено');
+}
+
 export function parseId(value) {
   if (!/^[1-9]\d*$/.test(value)) return null;
   const id = Number(value);
@@ -53,8 +57,6 @@ export async function findItem(idParam) {
   const row = id === null
     ? null
     : await db.oneOrNone(`SELECT ${COLUMNS} FROM items WHERE id = $1`, [id]);
-  if (!row) {
-    throw new HttpError(404, 'NOT_FOUND', 'Річ не знайдено');
-  }
+  if (!row) throw itemNotFound();
   return row;
 }

@@ -38,6 +38,7 @@ console.log('База: підключення успішне');
 const app = express();
 app.locals.photosDir = photosDir;
 app.use(logger);
+app.use(express.json({ limit: '10kb' }));
 app.use('/forms', formsRouter);
 app.use('/register', registerRouter);
 app.use('/inventory', inventoryRouter);
