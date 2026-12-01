@@ -9,6 +9,7 @@ import { formsRouter } from './routes/forms.js';
 import { registerRouter } from './routes/register.js';
 import { inventoryRouter } from './routes/inventory.js';
 import { photoRouter } from './routes/photo.js';
+import { searchRouter } from './routes/search.js';
 
 function parsePort(value) {
   const port = Number(value);
@@ -44,6 +45,7 @@ app.use('/forms', formsRouter);
 app.use('/register', registerRouter);
 app.use('/inventory', inventoryRouter);
 app.use('/inventory', photoRouter);
+app.use('/search', searchRouter);
 app.use(notFound);
 app.use(errorHandler);
 
