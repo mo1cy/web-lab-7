@@ -52,6 +52,8 @@
 | `GET /inventory/{id}/photo` | немає | 200 `image/*` | 404, 500 |
 | `PUT /inventory/{id}/photo` | `multipart/form-data`: `photo` (обов.) | 200 JSON | 400, 404, 413, 415, 500 |
 | `GET /search` | параметри запиту: `id` (обов.), `includePhoto` | 200 JSON | 400, 404, 500 |
+| `GET /docs` | немає | 200 `text/html` (Swagger UI) | 500 |
+| `GET /openapi.json` | немає | 200 JSON, специфікація OpenAPI | 500 |
 
 Параметр шляху `id`: ціле додатне число. Якщо такої речі немає або `id` не є таким числом, відповідь 404.
 
@@ -67,6 +69,9 @@
 
 ### Фото
 JPEG, PNG, GIF або WEBP до 5 МБ. Тип перевіряється за вмістом файлу. Річ можна зареєструвати без фото.
+
+### Документація
+Інтерактивна документація Swagger UI: http://localhost:8080/docs. Специфікація API у файлі `openapi.yaml`, вона ж віддається за адресою `/openapi.json`.
 
 ### Помилки
 Усі помилки, крім відповідей без тіла, мають вигляд `{"error": "КОД", "message": "пояснення"}`. Відповіді JSON мають тип `application/json`.
@@ -93,3 +98,4 @@ JPEG, PNG, GIF або WEBP до 5 МБ. Тип перевіряється за �
 | `/inventory/{id}` | `GET, HEAD, PATCH, DELETE` |
 | `/inventory/{id}/photo` | `GET, HEAD, PUT` |
 | `/search` | `GET, HEAD` |
+| `/docs`, `/openapi.json` | `GET, HEAD` |
