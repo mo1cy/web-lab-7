@@ -1,15 +1,17 @@
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import express from 'express';
 import { Command, InvalidArgumentError } from 'commander';
 import { db } from './db.js';
 import { logger } from './logger.js';
-import { notFound, errorHandler } from './errors.js';
+import { notFound, errorHandler, methodNotAllowed } from './errors.js';
 import { formsRouter } from './routes/forms.js';
 import { registerRouter } from './routes/register.js';
 import { inventoryRouter } from './routes/inventory.js';
 import { photoRouter } from './routes/photo.js';
 import { searchRouter } from './routes/search.js';
+import swaggerUi from 'swagger-ui-express';
+import { parse } from 'yaml';
 
 function parsePort(value) {
   const port = Number(value);
@@ -32,6 +34,7 @@ const options = program.opts();
 
 const photosDir = path.resolve(options.cache);
 await mkdir(photosDir, { recursive: true });
+const spec = parse(await readFile(new URL('../openapi.yaml', import.meta.url), 'utf8'));
 
 const connection = await db.connect();
 connection.done();
@@ -46,6 +49,15 @@ app.use('/register', registerRouter);
 app.use('/inventory', inventoryRouter);
 app.use('/inventory', photoRouter);
 app.use('/search', searchRouter);
+app.use('/docs', (req, res, next) => {
+  if (req.method === 'GET' || req.method === 'HEAD') return next();
+  return methodNotAllowed('GET, HEAD')(req, res);
+});
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(spec));
+app
+  .route('/openapi.json')
+  .get((req, res) => res.json(spec))
+  .all(methodNotAllowed('GET, HEAD'));
 app.use(notFound);
 app.use(errorHandler);
 
