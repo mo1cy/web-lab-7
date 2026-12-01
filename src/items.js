@@ -1,4 +1,5 @@
 import { HttpError } from './errors.js';
+import { db } from './db.js';
 
 export const COLUMNS = 'id, name, description, photo_file, photo_type';
 const MAX_NAME_LENGTH = 200;
@@ -37,4 +38,23 @@ export function toItem(row, req) {
       ? `${req.protocol}://${req.get('host')}/inventory/${row.id}/photo`
       : null,
   };
+}
+
+const MAX_ID = 2147483647;
+
+export function parseId(value) {
+  if (!/^[1-9]\d*$/.test(value)) return null;
+  const id = Number(value);
+  return id <= MAX_ID ? id : null;
+}
+
+export async function findItem(idParam) {
+  const id = parseId(idParam);
+  const row = id === null
+    ? null
+    : await db.oneOrNone(`SELECT ${COLUMNS} FROM items WHERE id = $1`, [id]);
+  if (!row) {
+    throw new HttpError(404, 'NOT_FOUND', 'Річ не знайдено');
+  }
+  return row;
 }
