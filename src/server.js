@@ -6,6 +6,7 @@ import { db } from './db.js';
 import { logger } from './logger.js';
 import { notFound, errorHandler } from './errors.js';
 import { formsRouter } from './routes/forms.js';
+import { registerRouter } from './routes/register.js';
 
 function parsePort(value) {
   const port = Number(value);
@@ -34,8 +35,10 @@ connection.done();
 console.log('База: підключення успішне');
 
 const app = express();
+app.locals.photosDir = photosDir;
 app.use(logger);
 app.use('/forms', formsRouter);
+app.use('/register', registerRouter);
 app.use(notFound);
 app.use(errorHandler);
 
