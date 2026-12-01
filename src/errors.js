@@ -23,8 +23,8 @@ export function errorHandler(err, req, res, next) {
     res.status(err.status).json({ error: err.code, message: err.message });
     return;
   }
-  if (err.status >= 400 && err.status < 500) {
-    res.status(400).json({ error: 'INVALID_DATA', message: 'Тіло запиту не є коректним JSON' });
+    if (err.type && err.status >= 400 && err.status < 500) {
+    res.status(400).json({ error: 'INVALID_DATA', message: 'Тіло запиту некоректне або завелике' });
     return;
   }
   console.error(err);
