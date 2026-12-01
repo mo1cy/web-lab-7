@@ -2,6 +2,7 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import express from 'express';
 import { Command, InvalidArgumentError } from 'commander';
+import { db } from './db.js';
 
 function parsePort(value) {
   const port = Number(value);
@@ -24,6 +25,10 @@ const options = program.opts();
 
 const photosDir = path.resolve(options.cache);
 await mkdir(photosDir, { recursive: true });
+
+const connection = await db.connect();
+connection.done();
+console.log('База: підключення успішне');
 
 const app = express();
 
