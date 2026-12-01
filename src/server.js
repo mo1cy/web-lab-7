@@ -1,0 +1,33 @@
+import { mkdir } from 'node:fs/promises';
+import path from 'node:path';
+import express from 'express';
+import { Command, InvalidArgumentError } from 'commander';
+
+function parsePort(value) {
+  const port = Number(value);
+  if (!Number.isInteger(port) || port < 0 || port > 65535) {
+    throw new InvalidArgumentError('Порт має бути цілим числом від 0 до 65535.');
+  }
+  return port;
+}
+
+const program = new Command();
+
+program
+  .helpOption('--help', 'показати довідку')
+  .requiredOption('-h, --host <address>', 'адреса сервера')
+  .requiredOption('-p, --port <number>', 'порт сервера', parsePort)
+  .requiredOption('-c, --cache <path>', 'тека для файлів фото');
+
+program.parse();
+const options = program.opts();
+
+const photosDir = path.resolve(options.cache);
+await mkdir(photosDir, { recursive: true });
+
+const app = express();
+
+app.listen(options.port, options.host, (err) => {
+  if (err) throw err;
+  console.log(`Сервер: http://${options.host}:${options.port}, фото: ${photosDir}`);
+});
