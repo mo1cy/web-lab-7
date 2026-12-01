@@ -3,6 +3,9 @@ import path from 'node:path';
 import express from 'express';
 import { Command, InvalidArgumentError } from 'commander';
 import { db } from './db.js';
+import { logger } from './logger.js';
+import { notFound, errorHandler } from './errors.js';
+import { formsRouter } from './routes/forms.js';
 
 function parsePort(value) {
   const port = Number(value);
@@ -31,6 +34,10 @@ connection.done();
 console.log('База: підключення успішне');
 
 const app = express();
+app.use(logger);
+app.use('/forms', formsRouter);
+app.use(notFound);
+app.use(errorHandler);
 
 app.listen(options.port, options.host, (err) => {
   if (err) throw err;
